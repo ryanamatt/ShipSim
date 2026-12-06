@@ -10,11 +10,13 @@ public:
     Ship() = default;
     ~Ship() = default;
 
-    Ship(std::string name, int num_cannons, int max_hull_strength)
-        : name_(std::move(name)), num_cannons_(num_cannons), max_hull_strength_(max_hull_strength) {}
+    Ship(std::string name, int num_cannons, int max_hull_strength, Vec2 start_position)
+        : name_(std::move(name)), num_cannons_(num_cannons), max_hull_strength_(max_hull_strength),
+          position_(start_position) {}
 
     void update(double delta_time);
-    void apply_force(double force);
+    void apply_force(Vec2 force);
+    void draw() const;
 
     friend std::ostream &operator<<(std::ostream &os, const Ship &ship) {
         os << "Ship{"
@@ -36,4 +38,3 @@ private:
     Vec2 velocity_;
     Vec2 acceleration_;
 };
-

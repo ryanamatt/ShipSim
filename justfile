@@ -3,7 +3,7 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 
 # --- Build ---
 
-# Build Bat-Term
+# Build ShipSim
 [group('build')]
 build:
     ./scripts/build.sh
@@ -25,10 +25,10 @@ clean:
 
 # --- Run ---
 
-# Run Bat-Term
+# Run ShipSim
 [group('run')]
 run:
-    ./build/ship
+    GLFW_PLATFORM=wayland ./build/ship
 
 # Rebuild and Then Run Bat-Term
 [group('run')]
