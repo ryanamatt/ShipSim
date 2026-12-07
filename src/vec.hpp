@@ -119,7 +119,7 @@ struct Vec2 {
     // --- Functions ---
 
     [[nodiscard]] double length() const { return std::hypot(x, y); }
-    [[nodiscard]] constexpr double length_sq() const noexcept { return (x * x) + (y * x); }
+    [[nodiscard]] constexpr double length_sq() const noexcept { return (x * x) + (y * y); }
 
     [[nodiscard]] Vec2 normalized() const noexcept {
         const double len = length();
