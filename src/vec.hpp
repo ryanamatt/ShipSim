@@ -106,7 +106,18 @@ struct Vec2 {
         return lhs;
     }
 
-    // --- Function ---
+    // --- Functions ---
 
     [[nodiscard]] double length() const { return std::hypot(x, y); }
+
+    Vec2 &rotate(double angle) {
+        const double c = std::cos(angle);
+        const double s = std::sin(angle);
+        const double new_x = (x * c) - (y * s);
+        y = (x * s) + (y * c);
+        x = new_x;
+        return *this;
+    }
+
+    [[nodiscard]] double dot(const Vec2 &other) const { return (x * other.x) + (y * other.y); }
 };
