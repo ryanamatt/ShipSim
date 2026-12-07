@@ -6,12 +6,18 @@
 #include <ostream>
 
 struct Vec2 {
-    double x = 0.0F;
-    double y = 0.0F;
+    double x = 0.0;
+    double y = 0.0;
 
     friend std::ostream &operator<<(std::ostream &os, const Vec2 &vec) {
         os << "{x=" << vec.x << ", y=" << vec.y << "}";
         return os;
+    }
+
+    // --- Unary ---
+
+    [[nodiscard]] constexpr Vec2 operator-() const noexcept {
+        return {.x=-x, .y=-y};
     }
 
     // --- Addition ---
@@ -76,6 +82,10 @@ struct Vec2 {
         lhs *= scalar;
         return lhs;
     }
+    friend constexpr Vec2 operator*(double scalar, Vec2 rhs) {
+        rhs *= scalar;
+        return rhs;
+    }
 
     // --- Division ---
 
@@ -109,6 +119,24 @@ struct Vec2 {
     // --- Functions ---
 
     [[nodiscard]] double length() const { return std::hypot(x, y); }
+    [[nodiscard]] constexpr double length_sq() const noexcept { return (x * x) + (y * x); }
+
+    [[nodiscard]] Vec2 normalized() const noexcept {
+        const double len = length();
+        return (len == 0.0) ? Vec2{} : (*this / len);
+    }
+
+    [[nodiscard]] double distance_to(const Vec2 &other) const noexcept {
+        return std::hypot(other.x - x, other.y - y);
+    }
+
+    [[nodiscard]] double distance_sq_to(const Vec2 &other) const noexcept {
+        return (*this - other).length_sq();
+    }
+
+    [[nodiscard]] constexpr Vec2 perp() const noexcept {
+        return {.x = -y, .y = x}; // 90 deg rotation
+    }
 
     Vec2 &rotate(double angle) {
         const double c = std::cos(angle);
@@ -119,5 +147,16 @@ struct Vec2 {
         return *this;
     }
 
-    [[nodiscard]] double dot(const Vec2 &other) const { return (x * other.x) + (y * other.y); }
+    [[nodiscard]] static Vec2 from_angle(double radians) noexcept {
+        return {.x = std::cos(radians), .y = std::sin(radians)};
+    }
+
+    [[nodiscard]] double dot(const Vec2 &other) const noexcept { 
+        return (x * other.x) + (y * other.y); 
+    }
+
+    [[nodiscard]] constexpr double cross(const Vec2 &other) const noexcept {
+        return (x * other.y) - (y * other.x);
+    }
 };
+
