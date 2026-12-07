@@ -1,6 +1,7 @@
 // src/main.cpp
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstddef>
 #include <deque>
@@ -9,6 +10,7 @@
 
 #include "raylib.h"
 
+#include "fleet.hpp"
 #include "ship.hpp"
 
 namespace {
@@ -89,7 +91,11 @@ int main() {
     InitWindow(800, 600, "1700-1800 Ship Simulation");
     SetTargetFPS(60);
 
-    Ship ship("HMS Victory", 250, 104, 100, {.x = 100.0, .y = 300.0});
+    Fleet fleet;
+    const std::array<std::string, 4> names = {"HMS Victory", "HMS Temeraire", "HMS Neptune", "HMS Conqueror"};
+    for (int i = 0; i < 4; ++i) {
+        fleet.add_ship(Ship(names[i], 250, 104, 100, {.x = 250.0 - (i * 60.0), .y = 300.0}));
+    }
 
     // Start with the wind blowing down the screen (from the north), a beam reach for a ship heading east.
     WindModel wind;
@@ -110,11 +116,9 @@ int main() {
         wind.update(dt);
         const Vec2 wind_force = wind.current();
 
-        ship.steer_toward(desired_heading);
-        ship.apply_wind(wind_force);
-        ship.update(dt);
+        fleet.update(dt, wind_force, desired_heading);
 
-        const Vec2 pos = ship.position();
+        const Vec2 pos = fleet.flagship().position();
         wake.push_back({.x = static_cast<float>(pos.x), .y = static_cast<float>(pos.y)});
         if (wake.size() > kWakeLength) { wake.pop_front(); }
 
@@ -122,12 +126,12 @@ int main() {
         ClearBackground(RAYWHITE);
         DrawText("Ship Simulation", 10, 10, 20, LIGHTGRAY);
         DrawText("Left/Right: steer", 10, 34, 16, LIGHTGRAY);
-        DrawText(TextFormat("speed %.1f  heading %.0f deg  desired %.0f deg", ship.speed(),
-                            ship.heading() * 180.0 / kPi, desired_heading * 180.0 / kPi),
+        DrawText(TextFormat("speed %.1f  heading %.0f deg  desired %.0f deg", fleet.flagship().speed(),
+                            fleet.flagship().heading() * 180.0 / kPi, desired_heading * 180.0 / kPi),
                  10, 56, 16, DARKGRAY);
 
         draw_wake(wake);
-        ship.draw();
+        fleet.draw();
 
         draw_compass(wind_force, {.x = static_cast<float>(GetScreenWidth()) - 70.0F, .y = 70.0F}, 50.0F);
 

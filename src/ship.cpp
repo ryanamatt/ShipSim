@@ -109,7 +109,7 @@ void Ship::apply_wind(Vec2 wind) {
     const double angle_deg = std::acos(cos_angle) * 180.0 / kPi;
 
     // Efficiency comes from the true wind angle, force from apparent wind speed squared.
-    const double thrust = sail_coef_ * apparent_speed * apparent_speed * sail_efficiency(angle_deg);
+    const double thrust = sail_coef_ * sail_trim_ * apparent_speed * apparent_speed * sail_efficiency(angle_deg);
     apply_force(f * thrust);
 }
 

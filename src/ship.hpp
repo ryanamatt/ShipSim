@@ -32,6 +32,8 @@ public:
     // PD Controller that picks a rudder value to steer toward a heading (radians)
     void steer_toward(double desired_heading);
 
+    void set_sail_trim(double trim) { sail_trim_ = std::clamp(trim, 0.0, 1.0); }
+
     // --- Read-only state ---
 
     [[nodiscard]] Vec2 position() const { return position_; }
@@ -87,6 +89,7 @@ private:
     // Sails. Keep sail_coef_ * (max efficiency) below fwd_drag_, otherwise the
     // apparent wind term lets speed grow without bound.
     double sail_coef_ = 0.5;
+    double sail_trim_ = 1.0;
 
     // PD gains for steer_toward
     double steer_kp_ = 1.5;
