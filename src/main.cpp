@@ -10,6 +10,7 @@
 
 #include "raylib.h"
 
+#include "color.hpp"
 #include "fleet.hpp"
 #include "ship.hpp"
 
@@ -100,7 +101,7 @@ int main() {
 
     Fleet fleet;
     const std::array<ShipSpec, 4> specs = {{
-        {.name="HMS Victory", .mass=250, .guns=104, .hull=100},
+        {.name="HMS Victory", .mass=250, .guns=104, .hull=850},
         {.name="HMS Temeraire", .mass=200,  .guns=98, .hull=738},
         {.name="HMS Neptune", .mass=200,  .guns=98, .hull=750},
         {.name="HMS Conqueror", .mass=205, .guns=100, .hull=760},
@@ -113,7 +114,8 @@ int main() {
             s.mass,
             s.guns,
             s.hull,
-            {.x = 250.0 - (i * 60.0), .y = 300.0}
+            {.x = 250.0 - (i * 60.0), .y = 300.0},
+            Colors::BritishRed
         ));
     }
 

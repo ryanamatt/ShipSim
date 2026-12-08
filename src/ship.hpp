@@ -8,15 +8,16 @@
 #include <string>
 #include <utility>
 
+#include "color.hpp"
 #include "vec.hpp"
 
 class Ship {
 public:
     ~Ship() = default;
 
-    Ship(std::string name, double mass, int num_cannons, int max_hull_strength, Vec2 start_position)
+    Ship(std::string name, double mass, int num_cannons, int max_hull_strength, Vec2 start_position, Colors color)
         : name_(std::move(name)), mass_(mass), num_cannons_(num_cannons), max_hull_strength_(max_hull_strength),
-          position_(start_position) {}
+          position_(start_position), color_(color) {}
 
     void update(double delta_time);
     void apply_force(Vec2 force);
@@ -63,8 +64,9 @@ private:
     int num_cannons_;
     int max_hull_strength_;
     double hull_strength_ = static_cast<double>(max_hull_strength_);
+    Colors color_;
     bool is_alive_ = true;
-
+    
     Vec2 position_;
     Vec2 velocity_;
     Vec2 acceleration_;

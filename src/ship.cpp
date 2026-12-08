@@ -126,5 +126,6 @@ void Ship::draw() const {
         return Vector2{.x = static_cast<float>(local.x), .y = static_cast<float>(local.y)};
     };
 
-    DrawTriangle(to_screen({.x = 20, .y = 0}), to_screen({.x = -15, .y = -12}), to_screen({.x = -15, .y = 12}), RED);
+    DrawTriangle(to_screen({.x = 20, .y = 0}), to_screen({.x = -15, .y = -12}), 
+            to_screen({.x = -15, .y = 12}), to_raylib_color(color_));
 }
