@@ -91,10 +91,30 @@ int main() {
     InitWindow(800, 600, "1700-1800 Ship Simulation");
     SetTargetFPS(60);
 
+    struct ShipSpec {
+        std::string name;
+        int mass;   // e.g., tonnage or scaled weight
+        int guns;     // gun count
+        int hull;
+    };
+
     Fleet fleet;
-    const std::array<std::string, 4> names = {"HMS Victory", "HMS Temeraire", "HMS Neptune", "HMS Conqueror"};
+    const std::array<ShipSpec, 4> specs = {{
+        {.name="HMS Victory", .mass=250, .guns=104, .hull=100},
+        {.name="HMS Temeraire", .mass=200,  .guns=98, .hull=738},
+        {.name="HMS Neptune", .mass=200,  .guns=98, .hull=750},
+        {.name="HMS Conqueror", .mass=205, .guns=100, .hull=760},
+    },};
+
     for (int i = 0; i < 4; ++i) {
-        fleet.add_ship(Ship(names[i], 250, 104, 100, {.x = 250.0 - (i * 60.0), .y = 300.0}));
+        const auto& s = specs[i];
+        fleet.add_ship(Ship(
+            s.name,
+            s.mass,
+            s.guns,
+            s.hull,
+            {.x = 250.0 - (i * 60.0), .y = 300.0}
+        ));
     }
 
     // Start with the wind blowing down the screen (from the north), a beam reach for a ship heading east.
