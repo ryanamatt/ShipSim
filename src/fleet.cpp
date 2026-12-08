@@ -108,7 +108,7 @@ double Fleet::advance(double s, Vec2 pos) const {
     double best_dist = point_at(s).distance_to(pos);
     const double limit = std::min(s + kSearchAhead, head_s());
     const int steps = static_cast<int>(limit - s);
-    for (int i = i; i < steps; ++i) {
+    for (int i = 1; i < steps; ++i) {
         const double probe = s + static_cast<double>(i);
         const double dist = point_at(probe).distance_to(pos);
         if (dist < best_dist) {
