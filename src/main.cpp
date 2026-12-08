@@ -13,12 +13,15 @@
 #include "color.hpp"
 #include "fleet.hpp"
 #include "ship.hpp"
+#include "wanderer.hpp"
 
 namespace {
 
 constexpr double kPi = std::numbers::pi;
 constexpr double kMaxFrameTime = 0.05; // clamp spikes so physics stays stable
 constexpr std::size_t kWakeLength = 240;
+constexpr int kWidth = 1280;
+constexpr int kHeight = 800;
 
 // Wind that slowly changes direction and gusts in strength.
 struct WindModel {
@@ -123,21 +126,16 @@ int main() {
     WindModel wind;
     wind.direction = kPi / 2.0;
 
-    double desired_heading = 0.0;
+    Wanderer wanderer(kWidth, kHeight, std::random_device{}());
     std::deque<Vector2> wake;
 
     while (!WindowShouldClose()) {
         const double dt = std::min(static_cast<double>(GetFrameTime()), kMaxFrameTime);
 
-        // Left/right arrows change the heading the ship is trying to hold.
-        constexpr double kHelmRate = 1.0; // rad/s
-        if (IsKeyDown(KEY_RIGHT)) { desired_heading += kHelmRate * dt; }
-        if (IsKeyDown(KEY_LEFT)) { desired_heading -= kHelmRate * dt; }
-        desired_heading = std::remainder(desired_heading, 2.0 * kPi);
-
         wind.update(dt);
         const Vec2 wind_force = wind.current();
 
+        const double desired_heading = wanderer.update(dt, fleet.flagship(), wind_force);
         fleet.update(dt, wind_force, desired_heading);
 
         const Vec2 pos = fleet.flagship().position();
