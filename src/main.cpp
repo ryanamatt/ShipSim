@@ -10,6 +10,7 @@
 
 #include "raylib.h"
 
+#include "camera.hpp"
 #include "color.hpp"
 #include "fleet.hpp"
 #include "ship.hpp"
@@ -89,6 +90,29 @@ void draw_wake(const std::deque<Vector2> &wake) {
     }
 }
 
+// World-space grid covering the visible area, so camera movement is easy to see.
+void draw_sea_grid(const Camera2D &camera) {
+    constexpr float kCell = 100.0F;
+    const Vector2 min = GetScreenToWorld2D({.x = 0.0F, .y = 0.0F}, camera);
+    const Vector2 max = GetScreenToWorld2D(
+        {.x = static_cast<float>(GetScreenWidth()), .y = static_cast<float>(GetScreenHeight())}, camera);
+    const Color line = Fade(LIGHTGRAY, 0.5F);
+
+    const int min_col = static_cast<int>(std::floor(min.x / kCell));
+    const int max_col = static_cast<int>(std::floor(max.x / kCell));
+    for (int col = min_col; col <= max_col; ++col) {
+        const float x = static_cast<float>(col) * kCell;
+        DrawLineV({.x = x, .y = min.y}, {.x = x, .y = max.y}, line);
+    }
+
+    const int min_row = static_cast<int>(std::floor(min.y / kCell));
+    const int max_row = static_cast<int>(std::floor(max.y / kCell));
+    for (int row = min_row; row <= max_row; ++row) {
+        const float y = static_cast<float>(row) * kCell;
+        DrawLineV({.x = min.x, .y = y}, {.x = max.x, .y = y}, line);
+    }
+}
+
 } // namespace
 
 int main() {
@@ -128,6 +152,7 @@ int main() {
 
     Wanderer wanderer(kWidth, kHeight, std::random_device{}());
     std::deque<Vector2> wake;
+    CameraController camera(fleet.flagship().position());
 
     while (!WindowShouldClose()) {
         const double dt = std::min(static_cast<double>(GetFrameTime()), kMaxFrameTime);
@@ -142,16 +167,24 @@ int main() {
         wake.push_back({.x = static_cast<float>(pos.x), .y = static_cast<float>(pos.y)});
         if (wake.size() > kWakeLength) { wake.pop_front(); }
 
+        camera.update(dt, pos);
+
         BeginDrawing();
         ClearBackground(RAYWHITE);
+        // World space: moves and zooms with the camera.
+        BeginMode2D(camera.get());
+        draw_sea_grid(camera.get());
+        draw_wake(wake);
+        fleet.draw();
+        EndMode2D();
+
+        // Screen space (HUD): drawn last so it stays on top.
         DrawText("Ship Simulation", 10, 10, 20, LIGHTGRAY);
-        DrawText("Left/Right: steer", 10, 34, 16, LIGHTGRAY);
+        DrawText("WASD / right drag: pan   Wheel: zoom   F: flagship", 10, 34, 16, LIGHTGRAY);
         DrawText(TextFormat("speed %.1f  heading %.0f deg  desired %.0f deg", fleet.flagship().speed(),
                             fleet.flagship().heading() * 180.0 / kPi, desired_heading * 180.0 / kPi),
                  10, 56, 16, DARKGRAY);
 
-        draw_wake(wake);
-        fleet.draw();
 
         draw_compass(wind_force, {.x = static_cast<float>(GetScreenWidth()) - 70.0F, .y = 70.0F}, 50.0F);
 
