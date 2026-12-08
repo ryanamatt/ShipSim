@@ -9,12 +9,13 @@
 #include "ship.hpp"
 #include "vec.hpp"
 
-// A fleet in "line ahead" formation: ship 0 is the flagship (player controlled),
-// and every other ship follows the ship directly in front of it.
+// A fleet in "line ahead": ship 0 is the flagship (player controlled). It lays down
+// a single track, and follower i keeps station i * spacing behind it ALONG that track.
 class Fleet {
 public:
     explicit Fleet(double spacing = 60.0) : spacing_(spacing) {}
 
+    // Add the flagship first, then each follower astern of the previous one.
     void add_ship(Ship ship);
 
     // desired_heading only applies to the flagship. Followers steer themselves.
@@ -26,13 +27,24 @@ public:
     [[nodiscard]] const std::vector<Ship> &ships() const { return ships_; }
 
 private:
-    // Point on the leader's path that is `distance` behind the leader.
-    [[nodiscard]] Vec2 trail_point(std::size_t leader_index, double distance) const;
-    void record_trail(std::size_t index);
+    struct TrackPoint {
+        Vec2 pos;
+        double s; // distance along the track
+    };
+
+    // Distance along the track of the flagship's current position.
+    [[nodiscard]] double head_s() const;
+    // Position at distance s. Past the flagship, extends along its heading.
+    [[nodiscard]] Vec2 point_at(double s) const;
+    // Moves a follower's progress forward to the nearest point of the track.
+    [[nodiscard]] double advance(double s, Vec2 pos) const;
+
+    void extend_track();
+    void prune_track();
 
     std::vector<Ship> ships_;
-    // Breadcrumbs each ship has left behind. Newest point is at the back.
-    std::vector<std::deque<Vec2>> trails_;
+    std::vector<double> progress_; // each ship's distance along the track
+    std::deque<TrackPoint> track_; // oldest at the front
 
     double spacing_; // desired gap between ships, in pixels
 };

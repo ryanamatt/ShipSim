@@ -13,6 +13,10 @@ namespace {
 
 constexpr double kPi = std::numbers::pi;
 
+// Rudder authority left when dead in the water (stands in for backing the sails),
+// so a ship caught "in irons" can still work its bow off the wind.
+constexpr double kMinSteerage = 0.2;
+
 // Sailing efficiency by angle of the TRUE wind relative to the bow.
 // 0 deg = wind from dead ahead, 180 deg = wind from dead astern.
 struct CurvePoint {
@@ -71,7 +75,7 @@ void Ship::steer_toward(double desired_heading) {
 void Ship::update_turning(double delta_time) {
     // A rudder needs water flowing past it, so steering authority scales with forward speed.
     const double forward_speed = velocity_.dot(forward());
-    const double steerage = std::clamp(forward_speed / steerage_speed_, 0.0, 1.0);
+    const double steerage = std::clamp(forward_speed / steerage_speed_, kMinSteerage, 1.0);
 
     // Turn rate eases toward its target, limited by angular acceleration.
     // With the rudder centered the target is zero, which also acts as angular damping.
