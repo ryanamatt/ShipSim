@@ -3,8 +3,6 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
-#include <cstddef>
-#include <deque>
 #include <numbers>
 #include <random>
 
@@ -15,12 +13,12 @@
 #include "fleet.hpp"
 #include "ship.hpp"
 #include "wanderer.hpp"
+#include "water.hpp"
 
 namespace {
 
 constexpr double kPi = std::numbers::pi;
 constexpr double kMaxFrameTime = 0.05; // clamp spikes so physics stays stable
-constexpr std::size_t kWakeLength = 240;
 constexpr int kWidth = 1280;
 constexpr int kHeight = 800;
 
@@ -49,9 +47,9 @@ struct WindModel {
 
 void draw_compass(const Vec2 &wind, Vector2 center, float radius) {
     // Dial
-    DrawCircleV(center, radius, Fade(LIGHTGRAY, 0.4F));
-    DrawCircleLines(static_cast<int>(center.x), static_cast<int>(center.y), radius, DARKGRAY);
-    DrawText("N", static_cast<int>(center.x) - 5, static_cast<int>(center.y - radius) - 18, 16, DARKGRAY);
+    DrawCircleV(center, radius, Fade(to_raylib_color(Colors::RayWhite), 0.85F));
+    DrawCircleLines(static_cast<int>(center.x), static_cast<int>(center.y), radius, to_raylib_color(Colors::DarkGray));
+    DrawText("N", static_cast<int>(center.x) - 5, static_cast<int>(center.y - radius) - 18, 16, to_raylib_color(Colors::RayWhite));
 
     // Nothing to draw if there is no wind
     const double speed = wind.length();
@@ -65,7 +63,7 @@ void draw_compass(const Vec2 &wind, Vector2 center, float radius) {
         .x = center.x + static_cast<float>(dir.x * arrow_len),
         .y = center.y + static_cast<float>(dir.y * arrow_len),
     };
-    DrawLineEx(center, tip, 3.0F, RED);
+    DrawLineEx(center, tip, 3.0F, to_raylib_color(Colors::SignalRed));
 
     // Arrowhead: two short lines swept back from the tip
     const double head_len = radius * 0.3;
@@ -77,40 +75,10 @@ void draw_compass(const Vec2 &wind, Vector2 center, float radius) {
             .x = tip.x + static_cast<float>(back.x),
             .y = tip.y + static_cast<float>(back.y),
         };
-        DrawLineEx(tip, end, 3.0F, RED);
+        DrawLineEx(tip, end, 3.0F, to_raylib_color(Colors::SignalRed));
     }
 
-    DrawCircleV(center, 4.0F, DARKGRAY);
-}
-
-void draw_wake(const std::deque<Vector2> &wake) {
-    for (std::size_t i = 1; i < wake.size(); ++i) {
-        const float age = static_cast<float>(i) / static_cast<float>(wake.size());
-        DrawLineV(wake[i - 1], wake[i], Fade(SKYBLUE, age));
-    }
-}
-
-// World-space grid covering the visible area, so camera movement is easy to see.
-void draw_sea_grid(const Camera2D &camera) {
-    constexpr float kCell = 100.0F;
-    const Vector2 min = GetScreenToWorld2D({.x = 0.0F, .y = 0.0F}, camera);
-    const Vector2 max = GetScreenToWorld2D(
-        {.x = static_cast<float>(GetScreenWidth()), .y = static_cast<float>(GetScreenHeight())}, camera);
-    const Color line = Fade(LIGHTGRAY, 0.5F);
-
-    const int min_col = static_cast<int>(std::floor(min.x / kCell));
-    const int max_col = static_cast<int>(std::floor(max.x / kCell));
-    for (int col = min_col; col <= max_col; ++col) {
-        const float x = static_cast<float>(col) * kCell;
-        DrawLineV({.x = x, .y = min.y}, {.x = x, .y = max.y}, line);
-    }
-
-    const int min_row = static_cast<int>(std::floor(min.y / kCell));
-    const int max_row = static_cast<int>(std::floor(max.y / kCell));
-    for (int row = min_row; row <= max_row; ++row) {
-        const float y = static_cast<float>(row) * kCell;
-        DrawLineV({.x = min.x, .y = y}, {.x = max.x, .y = y}, line);
-    }
+    DrawCircleV(center, 4.0F, to_raylib_color(Colors::DarkGray));
 }
 
 } // namespace
@@ -151,7 +119,7 @@ int main() {
     wind.direction = kPi / 2.0;
 
     Wanderer wanderer(kWidth, kHeight, std::random_device{}());
-    std::deque<Vector2> wake;
+    Water water;
     CameraController camera(fleet.flagship().position());
 
     while (!WindowShouldClose()) {
@@ -164,26 +132,24 @@ int main() {
         fleet.update(dt, wind_force, desired_heading);
 
         const Vec2 pos = fleet.flagship().position();
-        wake.push_back({.x = static_cast<float>(pos.x), .y = static_cast<float>(pos.y)});
-        if (wake.size() > kWakeLength) { wake.pop_front(); }
+        water.update(dt, wind_force, fleet.ships());
 
         camera.update(dt, pos);
 
         BeginDrawing();
-        ClearBackground(RAYWHITE);
+        ClearBackground(to_raylib_color(Colors::SeaColor));
         // World space: moves and zooms with the camera.
         BeginMode2D(camera.get());
-        draw_sea_grid(camera.get());
-        draw_wake(wake);
+        water.draw(camera.get());
         fleet.draw();
         EndMode2D();
 
         // Screen space (HUD): drawn last so it stays on top.
-        DrawText("Ship Simulation", 10, 10, 20, LIGHTGRAY);
-        DrawText("WASD / right drag: pan   Wheel: zoom   F: flagship", 10, 34, 16, LIGHTGRAY);
+        DrawText("Ship Simulation", 10, 10, 20, to_raylib_color(Colors::RayWhite));
+        DrawText("WASD / right drag: pan   Wheel: zoom   F: flagship", 10, 34, 16, to_raylib_color(Colors::LightGray));
         DrawText(TextFormat("speed %.1f  heading %.0f deg  desired %.0f deg", fleet.flagship().speed(),
                             fleet.flagship().heading() * 180.0 / kPi, desired_heading * 180.0 / kPi),
-                 10, 56, 16, DARKGRAY);
+                 10, 56, 16, to_raylib_color(Colors::RayWhite));
 
 
         draw_compass(wind_force, {.x = static_cast<float>(GetScreenWidth()) - 70.0F, .y = 70.0F}, 50.0F);

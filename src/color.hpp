@@ -9,6 +9,12 @@
 enum class Colors : std::uint32_t {
     BritishRed     = 0xC8102E,
     SpanishYellow  = 0xF1BF00,
+    SeaColor       = 0x1c5478,
+    RayWhite       = 0xF5F5F5,
+    LightGray      = 0xC8C8C8,
+    DarkGray       = 0x505050,
+    SignalRed      = 0xE62937,
+    SkyBlue        = 0x66BFFF,
 };
 
 inline Color to_raylib_color(Colors c, std::uint8_t alpha = 255) {
