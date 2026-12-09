@@ -1,6 +1,6 @@
-// src/ship.cpp
+// src/sim/ship.cpp
 
-#include "ship.hpp"
+#include "sim/ship.hpp"
 
 #include <algorithm>
 #include <array>

@@ -1,4 +1,4 @@
-// src/fleet.hpp
+// src/sim/fleet.hpp
 
 #pragma once
 
@@ -6,8 +6,8 @@
 #include <deque>
 #include <vector>
 
-#include "ship.hpp"
-#include "vec.hpp"
+#include "sim/ship.hpp"
+#include "core/vec.hpp"
 
 // A fleet in "line ahead": ship 0 is the flagship (player controlled). It lays down
 // a single track, and follower i keeps station i * spacing behind it ALONG that track.

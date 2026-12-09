@@ -1,6 +1,6 @@
-// src/fleet.cpp
+// src/sim/fleet.cpp
 
-#include "fleet.hpp"
+#include "sim/fleet.hpp"
 
 #include <algorithm>
 #include <cmath>

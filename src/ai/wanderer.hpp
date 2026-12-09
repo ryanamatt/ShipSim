@@ -1,12 +1,12 @@
-// src/wanderer.hpp
+// src/ai/wanderer.hpp
 
 #pragma once
 
 #include <cstdint>
 #include <random>
 
-#include "ship.hpp"
-#include "vec.hpp"
+#include "sim/ship.hpp"
+#include "core/vec.hpp"
 
 // Autopilot for a flagship: sails between random waypoints inside a rectangle of sea,
 // keeping clear of the edges and never pointing too close to the wind.

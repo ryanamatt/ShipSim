@@ -1,6 +1,6 @@
-// src/camera.cpp
+// src/render/camera.cpp
 
-#include "camera.hpp"
+#include "render/camera.hpp"
 
 #include <algorithm>
 #include <cmath>

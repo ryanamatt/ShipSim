@@ -1,4 +1,4 @@
-// src/color.hpp
+// src/core/color.hpp
 
 #pragma once
 

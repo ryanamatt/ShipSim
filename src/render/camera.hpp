@@ -1,10 +1,10 @@
-// src/camera.hpp
+// src/render/camera.hpp
 
 #pragma once
 
 #include "raylib.h"
 
-#include "vec.hpp"
+#include "core/vec.hpp"
 
 // Input and follow behaviour around raylib's Camera2D.
 // WASD or right/middle drag pans, the mouse wheel zooms, F returns to the follow target.

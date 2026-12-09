@@ -1,4 +1,4 @@
-// src/vec.hpp
+// src/core/vec.hpp
 
 #pragma once
 

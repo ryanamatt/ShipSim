@@ -1,13 +1,13 @@
-// src/water.cpp
+// src/render/water.cpp
 
-#include "water.hpp"
+#include "render/water.hpp"
 
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
 
-#include "color.hpp"
+#include "core/color.hpp"
 
 namespace {
 

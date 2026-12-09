@@ -1,4 +1,4 @@
-// src/water.hpp
+// src/render/water.hpp
 
 #pragma once
 
@@ -7,8 +7,8 @@
 
 #include "raylib.h"
 
-#include "ship.hpp"
-#include "vec.hpp"
+#include "sim/ship.hpp"
+#include "core/vec.hpp"
 
 // The sea surface: wind driven wave crests and a foam wake behind every ship.
 // Purely visual, it has no effect on the physics.

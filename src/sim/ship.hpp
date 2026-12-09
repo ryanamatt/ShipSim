@@ -1,4 +1,4 @@
-// src/ship.hpp
+// src/sim/ship.hpp
 
 #pragma once
 
@@ -8,8 +8,8 @@
 #include <string>
 #include <utility>
 
-#include "color.hpp"
-#include "vec.hpp"
+#include "core/color.hpp"
+#include "core/vec.hpp"
 
 class Ship {
 public:

@@ -1,6 +1,6 @@
-// src/wanderer.cpp
+// src/ai/wanderer.cpp
 
-#include "wanderer.hpp"
+#include "ai/wanderer.hpp"
 
 #include <algorithm>
 #include <cmath>

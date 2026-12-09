@@ -10,12 +10,12 @@
 
 #include "raylib.h"
 
-#include "camera.hpp"
-#include "color.hpp"
-#include "fleet.hpp"
-#include "ship.hpp"
-#include "wanderer.hpp"
-#include "water.hpp"
+#include "render/camera.hpp"
+#include "core/color.hpp"
+#include "sim/fleet.hpp"
+#include "sim/ship.hpp"
+#include "ai/wanderer.hpp"
+#include "render/water.hpp"
 
 namespace {
 
