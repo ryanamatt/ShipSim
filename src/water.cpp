@@ -37,7 +37,7 @@ Vector2 to_vector2(Vec2 v) { return {.x = static_cast<float>(v.x), .y = static_c
 
 } // namespace
 
-void Water::update(double delta_time, Vec2 wind, const std::vector<Ship> &ships) {
+void Water::update(double delta_time, Vec2 wind, const std::vector<const Ship *> &ships) {
     time_ += delta_time;
     wind_ = wind;
     const Vec2 carried = wind * (kDriftFactor * delta_time);
@@ -52,7 +52,7 @@ void Water::update(double delta_time, Vec2 wind, const std::vector<Ship> &ships)
         }
         while (!wake.empty() && wake.front().age > kWakeLife) { wake.pop_front(); }
 
-        const Ship &ship = ships[i];
+        const Ship &ship = *ships[i];
         const Vec2 forward = Vec2::from_angle(ship.heading());
         const Vec2 stern = ship.position() - (forward * kSternOffset);
         if (wake.empty() || stern.distance_to(wake.back().pos) >= kWakeStep) {
@@ -92,8 +92,8 @@ void Water::draw_waves(const Camera2D &camera) const {
             const auto swell = static_cast<float>(std::sin((clock - cycle) * PI));
 
             const int salt = (cycle * 4) + 2;
-            const Vec2 center = Vec2{.x = (col + hash01(col, row, salt)) * kCell,
-                                     .y = (row + hash01(col, row, salt + 1)) * kCell} +
+            const Vec2 center = Vec2{.x = (static_cast<float>(col) + hash01(col, row, salt)) * kCell,
+                                     .y = (static_cast<float>(row) + hash01(col, row, salt + 1)) * kCell,} +
                                 drift_;
 
             const double half = (4.0 + (6.0 * rough)) * (0.6 + (0.4 * swell));

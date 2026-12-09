@@ -14,7 +14,7 @@
 // Purely visual, it has no effect on the physics.
 class Water {
 public:
-    void update(double delta_time, Vec2 wind, const std::vector<Ship> &ships);
+    void update(double delta_time, Vec2 wind, const std::vector<const Ship *> &ships);
 
     // Call inside BeginMode2D, before drawing the ships.
     void draw(const Camera2D &camera) const;
@@ -35,4 +35,3 @@ private:
     Vec2 drift_; // how far the surface has been carried downwind
     double time_ = 0.0;
 };
-
